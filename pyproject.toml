@@ -38,6 +38,7 @@ dynamic = ["version"]
 [dependency-groups]
 tests = [
     "pytest>=8.3,<9.3",
+    "pytest-cov>=5.0,<8.0",
     "css-parser>=1.1,<2",
 ]
 lint = [
@@ -60,6 +61,7 @@ version = {attr = "glue.__version__"}
 # Use INI options to allow for use with old Python/pytest
 [tool.pytest.ini_options]
 minversion = "6.0"
+addopts = "--cov --cov-report=html"
 strict = "true"
 testpaths = [
     "tests.py",
