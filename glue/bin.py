@@ -5,7 +5,7 @@ import sys
 from contextlib import redirect_stdout
 from io import StringIO
 
-from PIL import Image as PImage
+import PIL
 
 from glue import __version__, exceptions, managers
 from glue.formats import formats
@@ -258,7 +258,7 @@ def main(argv=None):
         sys.stderr.write("\n")
         sys.stderr.write(f"Version: {__version__}\n")
         sys.stderr.write(f"Python: {sys.version}\n")
-        sys.stderr.write(f"PIL version: {PImage.__version__}\n")
+        sys.stderr.write(f"PIL version: {PIL.__version__}\n")
         sys.stderr.write(f"Platform: {platform.platform()}\n")
         sys.stderr.write(f"Config: {vars(options)}\n")
         sys.stderr.write(f"Args: {sys.argv}\n\n")

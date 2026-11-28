@@ -112,7 +112,7 @@ class ImageFormat(BaseFormat):
             alpha = canvas.split()[-1]
             canvas = canvas.convert('RGB',
                         ).convert('P',
-                                  palette=PILImage.ADAPTIVE,
+                                  palette=PILImage.Palette.ADAPTIVE,
                                   colors=255)
 
             # Set all pixel values below 128 to 255, and the rest to 0
@@ -142,7 +142,7 @@ class ImageFormat(BaseFormat):
                 reduced_canvas = canvas.resize(
                                     (round_up((width / self.sprite.max_ratio) * ratio),
                                      round_up((height / self.sprite.max_ratio) * ratio)),
-                                     PILImage.LANCZOS)
+                                     PILImage.Resampling.LANCZOS)
                 reduced_canvas.save(image_path, **kwargs)
                 # TODO: Use Imagemagick if it's available
             else:
