@@ -79,11 +79,10 @@ class ImageFormat(BaseFormat):
         for ratio in self.sprite.config['ratios']:
             image_path = self.output_path(ratio)
             try:
-                existing = PILImage.open(image_path)
-                if (existing.info['Software'] != f'glue-{__version__}' or
-                    existing.info['Comment'] != self.sprite.hash):
-                    return True
-                continue
+                with PILImage.open(image_path) as existing:
+                    if (existing.info['Software'] != f'glue-{__version__}' or
+                        existing.info['Comment'] != self.sprite.hash):
+                        return True
             except OSError:
                 return True
         return False

@@ -71,16 +71,16 @@ class TestGlue(unittest.TestCase):
         assert not self._exists(path), f"{path} exists"
 
     def assertColor(self, path, color, points, tolerance=0):
-        image = PILImage.open(path)
-        for point in points:
-            image_color = image.getpixel(point)
-            if tolerance:
-                diffs = [abs(x - y) for x, y in zip(color, image_color)]
-                match = max(diffs) < 255 / tolerance
-            else:
-                match = image_color == color
+        with PILImage.open(path) as image:
+            for point in points:
+                image_color = image.getpixel(point)
+                if tolerance:
+                    diffs = [abs(x - y) for x, y in zip(color, image_color)]
+                    match = max(diffs) < 255 / tolerance
+                else:
+                    match = image_color == color
 
-            assert match, f"{path} {point} should be {COLORS.get(color, color)} but is {COLORS.get(image_color, image_color)}"
+                assert match, f"{path} {point} should be {COLORS.get(color, color)} but is {COLORS.get(image_color, image_color)}"
 
     def assertCSS(self, path, class_name, properties, ratio=None):
         stylesheet = css_parser.parseFile(path, validate=False)
