@@ -517,37 +517,38 @@ class TestGlue(unittest.TestCase):
         blue_path = self.create_image("simple/blue.png", BLUE, (32, 32))
         alpha_path = self.create_image("simple/alpha.png", YELLOW, (32, 32))
 
-        # maxside
-        settings['algorithm_ordering'] = 'maxside'
-        red = Image(red_path, settings)
-        blue = Image(blue_path, settings)
-        assert red > blue
+        with redirect_stdout(StringIO()):
+            # maxside
+            settings['algorithm_ordering'] = 'maxside'
+            red = Image(red_path, settings)
+            blue = Image(blue_path, settings)
+            assert red > blue
 
-        # width
-        settings['algorithm_ordering'] = 'width'
-        red = Image(red_path, settings)
-        blue = Image(blue_path, settings)
-        assert red > blue
+            # width
+            settings['algorithm_ordering'] = 'width'
+            red = Image(red_path, settings)
+            blue = Image(blue_path, settings)
+            assert red > blue
 
-        # height
-        settings['algorithm_ordering'] = 'height'
-        red = Image(red_path, settings)
-        blue = Image(blue_path, settings)
-        assert red > blue
+            # height
+            settings['algorithm_ordering'] = 'height'
+            red = Image(red_path, settings)
+            blue = Image(blue_path, settings)
+            assert red > blue
 
-        # area
-        settings['algorithm_ordering'] = 'area'
-        red = Image(red_path, settings)
-        blue = Image(blue_path, settings)
-        assert red > blue
+            # area
+            settings['algorithm_ordering'] = 'area'
+            red = Image(red_path, settings)
+            blue = Image(blue_path, settings)
+            assert red > blue
 
-        # filename
-        settings['algorithm_ordering'] = 'filename'
-        red = Image(red_path, settings)
-        blue = Image(blue_path, settings)
-        alpha_path = Image(alpha_path, settings)
-        assert red < blue
-        assert blue < alpha_path
+            # filename
+            settings['algorithm_ordering'] = 'filename'
+            red = Image(red_path, settings)
+            blue = Image(blue_path, settings)
+            alpha = Image(alpha_path, settings)
+            assert red < blue
+            assert blue < alpha
 
     def test_css(self):
         self.create_image("simple/red.png", RED)
