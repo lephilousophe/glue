@@ -7,7 +7,6 @@ import re
 
 from PIL import Image as PILImage
 
-from glue.algorithms import algorithms
 from glue.exceptions import PILUnavailableError, SourceImagesNotFoundError
 from glue.formats import ImageFormat
 from glue.helpers import cached_property, round_up
@@ -263,3 +262,5 @@ class Sprite(ConfigurableFromFile):
         images = sorted(images, reverse=self.config['algorithm_ordering'][0] != '-')
 
         return images
+
+from glue.algorithms import algorithms
