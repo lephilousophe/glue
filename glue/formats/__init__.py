@@ -15,3 +15,8 @@ formats = {'css': CssFormat,
            'caat': CAATFormat,
            'less': LessFormat,
            'scss': ScssFormat}
+
+__all__ = [
+           'ImageFormat',
+           'formats'
+]
