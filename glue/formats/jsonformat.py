@@ -1,9 +1,43 @@
-import os
+from __future__ import annotations
 
+import argparse
+import os
 from collections import OrderedDict
+from typing import Any, TypedDict
 
 from .base import BaseJSONFormat
 
+
+class Size(TypedDict):
+    w: int
+    h: int
+
+class Rect(TypedDict):
+    x: int
+    y: int
+    w: int
+    h: int
+
+class JSONFrame(TypedDict):
+    filename: str
+    frame: Rect
+    rotated: bool
+    trimmed: bool
+    spriteSourceSize: Rect
+    sourceSize: Size
+
+class JSONMeta(TypedDict):
+    version: str
+    hash: str
+    name: str
+    sprite_path: str
+    sprite_filename: str
+    width: int
+    height: int
+
+class JSONSchema(TypedDict):
+    frames: list[JSONFrame] | dict[str, JSONFrame] | None
+    meta: JSONMeta
 
 class JSONFormat(BaseJSONFormat):
 
@@ -11,7 +45,7 @@ class JSONFormat(BaseJSONFormat):
     build_per_ratio = True
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         group = parser.add_argument_group("JSON format options")
 
         group.add_argument("--json",
@@ -30,10 +64,10 @@ class JSONFormat(BaseJSONFormat):
                            choices=['array', 'hash'],
                            help=("JSON structure format (array, hash)"))
 
-    def get_context(self, *args, **kwargs):
+    def get_context(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context(*args, **kwargs)
 
-        frames = OrderedDict([[i['filename'], {'filename': i['filename'],
+        frames: OrderedDict[str, JSONFrame] = OrderedDict([(i['filename'], {'filename': i['filename'],
                                         'frame': {'x': i['x'],
                                                   'y': i['y'],
                                                   'w': i['width'],
@@ -45,9 +79,9 @@ class JSONFormat(BaseJSONFormat):
                                                              'w': i['width'],
                                                              'h': i['height']},
                                         'sourceSize': {'w': i['original_width'],
-                                                       'h': i['original_height']}}] for i in context['images']])
+                                                       'h': i['original_height']}}) for i in context['images']])
 
-        data = OrderedDict(frames=None, meta={'version': context['version'],
+        data: dict[str, Any] = OrderedDict(frames=None, meta={'version': context['version'],
                                        'hash': context['hash'],
                                        'name': context['name'],
                                        'sprite_path': context['sprite_path'],

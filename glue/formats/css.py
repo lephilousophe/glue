@@ -1,5 +1,9 @@
+from __future__ import annotations
+
+import argparse
 import os
 import re
+from typing import Any
 
 from glue import __version__
 
@@ -40,7 +44,7 @@ class CssFormat(JinjaTextFormat):
         """
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         group = parser.add_argument_group("CSS format options")
 
         group.add_argument("--css",
@@ -122,12 +126,12 @@ class CssFormat(JinjaTextFormat):
                            help="Don't genereate CSS files.")
 
     @classmethod
-    def apply_parser_contraints(cls, parser, options):
+    def apply_parser_contraints(cls, parser: argparse.ArgumentParser, options: argparse.Namespace) -> None:
         cachebusters = (options.css_cachebuster, options.css_cachebuster_filename, options.css_cachebuster_only_sprites)
         if sum(cachebusters) > 1:
             parser.error("You can't use --cachebuster, --cachebuster-filename or --cachebuster-filename-only-sprites at the same time.")
 
-    def needs_rebuild(self):
+    def needs_rebuild(self) -> bool:
         hash_line = f'/* glue: {__version__} hash: {self.sprite.hash} */\n'
         try:
             with open(self.output_path(), encoding='utf-8') as existing_css:
@@ -138,7 +142,7 @@ class CssFormat(JinjaTextFormat):
             return True
         return False
 
-    def validate(self):
+    def validate(self) -> bool:
         class_names = [':'.join(self.generate_css_name(i.filename)) for i in self.sprite.images]
         if len(set(class_names)) != len(self.sprite.images):
             dup = [i for i in self.sprite.images if class_names.count(':'.join(self.generate_css_name(i.filename))) > 1]
@@ -147,13 +151,13 @@ class CssFormat(JinjaTextFormat):
             raise ValidationError(msg)
         return True
 
-    def output_filename(self, *args, **kwargs):
+    def output_filename(self, *args: Any, **kwargs: Any) -> str:
         filename = super().output_filename(*args, **kwargs)
         if self.sprite.config['css_cachebuster_filename']:
             return f'{filename}_{self.sprite.hash}'
         return filename
 
-    def get_context(self, *args, **kwargs):
+    def get_context(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
 
         context = super().get_context(*args, **kwargs)
 
@@ -170,7 +174,7 @@ class CssFormat(JinjaTextFormat):
         # Add cachebuster if required
         if self.sprite.config['css_cachebuster']:
 
-            def apply_cachebuster(path):
+            def apply_cachebuster(path: str) -> str:
                 return f"{path}?{self.sprite.hash}"
 
             context['sprite_path'] = apply_cachebuster(context['sprite_path'])
@@ -180,7 +184,7 @@ class CssFormat(JinjaTextFormat):
 
         return context
 
-    def generate_css_name(self, filename):
+    def generate_css_name(self, filename: str) -> tuple[str, str]:
         filename = filename.rsplit('.', 1)[0]
         separator = self.sprite.config['css_separator']
         namespace = [re.sub(r'[^\w\-_]', '', filename)]

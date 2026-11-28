@@ -42,6 +42,7 @@ tests = [
     "css-parser>=1.1,<2",
 ]
 lint = [
+    "mypy",
     "ruff",
 ]
 
@@ -81,3 +82,14 @@ select = [
     "style",
     "security",
 ]
+
+
+[tool.mypy]
+packages = [ "glue", "tests" ]
+strict = true
+
+[[tool.mypy.overrides]]
+module = [
+    "css_parser",
+]
+ignore_missing_imports = true

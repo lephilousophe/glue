@@ -1,3 +1,4 @@
+import argparse
 import os
 
 from .css import CssFormat
@@ -8,7 +9,7 @@ class ScssFormat(CssFormat):
     extension = 'scss'
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         group = parser.add_argument_group("SCSS format options")
 
         group.add_argument("--scss",

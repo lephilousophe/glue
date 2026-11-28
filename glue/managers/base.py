@@ -1,19 +1,26 @@
+from typing import TYPE_CHECKING, Any, Protocol
+
 from glue.core import Sprite
 from glue.formats import formats
 
+if TYPE_CHECKING:
+    class Manager(Protocol):
+        def process(self) -> None: ...
+else:
+    class Manager: ...
 
 class BaseManager:
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         self.config = kwargs
-        self.sprites = []
+        self.sprites: list[Sprite] = []
 
-    def process(self):
+    def process(self) -> None:
         self.find_sprites()
         self.validate()
         self.save()
 
-    def add_sprite(self, path):
+    def add_sprite(self, path: str) -> None:
         """Create a new Sprite using this path and name and append it to the
         sprites list.
 
@@ -23,16 +30,16 @@ class BaseManager:
         sprite = Sprite(path=path, config=self.config)
         self.sprites.append(sprite)
 
-    def find_sprites(self):
+    def find_sprites(self) -> None:
         raise NotImplementedError
 
-    def validate(self):
+    def validate(self) -> None:
         """Validate all sprites inside this manager."""
 
         for sprite in self.sprites:
             sprite.validate()
 
-    def save(self):
+    def save(self) -> None:
         """Save all sprites inside this manager."""
 
         for format_name in self.config['enabled_formats']:

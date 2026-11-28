@@ -1,4 +1,5 @@
 import os
+from typing import Any
 
 from glue.core import ConfigurableFromFile
 from glue.exceptions import NoSpritesFoldersFoundError
@@ -12,12 +13,12 @@ class ProjectManager(BaseManager, ConfigurableFromFile):
        This is not the default manager. It is only used if you use
        the ``--project`` argument."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.config_path = self.config['source']
         self.config.update(self._get_config_from_file('sprite.conf', 'sprite'))
 
-    def find_sprites(self):
+    def find_sprites(self) -> None:
 
         for filename in sorted(os.listdir(self.config['source'])):
 

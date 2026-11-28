@@ -1,4 +1,8 @@
+from __future__ import annotations
+
+import argparse
 import os
+from typing import Any
 
 from .base import BaseJSONFormat
 
@@ -9,7 +13,7 @@ class CAATFormat(BaseJSONFormat):
     build_per_ratio = True
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         group = parser.add_argument_group("JSON format options")
 
         group.add_argument("--caat",
@@ -20,7 +24,7 @@ class CAATFormat(BaseJSONFormat):
                            metavar='DIR',
                            help="Generate CAAT files and optionally where")
 
-    def get_context(self, *args, **kwargs):
+    def get_context(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context(*args, **kwargs)
 
         data = {'sprites': {}, 'meta': {'version': context['version'],

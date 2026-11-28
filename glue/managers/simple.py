@@ -8,6 +8,6 @@ class SimpleManager(BaseManager):
     This is the default manager.
     """
 
-    def find_sprites(self):
+    def find_sprites(self) -> None:
         self.add_sprite(path=self.config['source'])
 

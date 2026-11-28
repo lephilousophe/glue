@@ -1,4 +1,8 @@
+from __future__ import annotations
+
+import argparse
 import os
+from typing import Any
 
 from .css import CssFormat
 
@@ -33,7 +37,7 @@ class HtmlFormat(CssFormat):
         </html>"""
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         group = parser.add_argument_group("Html format options")
 
         group.add_argument("--html",
@@ -45,17 +49,17 @@ class HtmlFormat(CssFormat):
                            help="Generate html files and optionally where")
 
     @classmethod
-    def apply_parser_contraints(cls, parser, options):
+    def apply_parser_contraints(cls, parser: argparse.ArgumentParser, options: argparse.Namespace) -> None:
         if 'html' in options.enabled_formats and 'css' not in options.enabled_formats:
             parser.error("You can't use --html without --css.")
 
-    def get_context(self, *args, **kwargs):
+    def get_context(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context(*args, **kwargs)
         context['css_path'] = os.path.relpath(os.path.join(self.sprite.config['css_dir'], f'{self.sprite.name}.css'), self.output_dir())
         return context
 
-    def needs_rebuild(self):
+    def needs_rebuild(self) -> bool:
         return True
 
-    def validate(self):
+    def validate(self) -> bool:
         return True

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import logging
 import os
@@ -5,8 +7,10 @@ import plistlib
 import shutil
 import sys
 import unittest
+from collections.abc import Iterable
 from contextlib import redirect_stdout
 from io import StringIO
+from typing import Literal, cast, overload
 from unittest.mock import Mock, patch
 
 import css_parser
@@ -36,7 +40,7 @@ class TestGlue(unittest.TestCase):
 
     TEST_PATH = 'tests_tmp/'
 
-    def setUp(self):
+    def setUp(self) -> None:
         css_parser.log.setLevel(logging.ERROR)
         self.base_path = os.path.dirname(os.path.abspath(__file__))
         self.output_path = os.path.join(self.base_path, self.TEST_PATH)
@@ -51,7 +55,7 @@ class TestGlue(unittest.TestCase):
         if sys.stdout == sys.__stdout__:
             sys.stdout = self.stdout = StringIO()
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         if sys.stdout == self.stdout:
             sys.stdout = sys.__stdout__
             self.stdout = None
@@ -61,19 +65,19 @@ class TestGlue(unittest.TestCase):
         os.chdir(self.pwd)
         shutil.rmtree(self.output_path, True)
 
-    def _exists(self, path):
+    def _exists(self, path: str) -> bool:
         return os.path.exists(path)
 
-    def assertExists(self, path):
+    def assertExists(self, path: str) -> None:
         assert self._exists(path), f"{path} doesn't exists"
 
-    def assertDoesNotExists(self, path):
+    def assertDoesNotExists(self, path: str) -> None:
         assert not self._exists(path), f"{path} exists"
 
-    def assertColor(self, path, color, points, tolerance=0):
+    def assertColor(self, path: str, color: tuple[int, int, int, int], points: Iterable[tuple[int, int]], tolerance: float=0) -> None:
         with PILImage.open(path) as image:
             for point in points:
-                image_color = image.getpixel(point)
+                image_color = cast(tuple[int, int, int, int], image.getpixel(point))
                 if tolerance:
                     diffs = [abs(x - y) for x, y in zip(color, image_color)]
                     match = max(diffs) < 255 / tolerance
@@ -82,7 +86,7 @@ class TestGlue(unittest.TestCase):
 
                 assert match, f"{path} {point} should be {COLORS.get(color, color)} but is {COLORS.get(image_color, image_color)}"
 
-    def assertCSS(self, path, class_name, properties, ratio=None):
+    def assertCSS(self, path: str, class_name: str, properties: dict[str, str], ratio: int | None=None) -> None:
         stylesheet = css_parser.parseFile(path, validate=False)
 
         file_properties = {}
@@ -99,7 +103,7 @@ class TestGlue(unittest.TestCase):
                                 file_properties[declaration.name] = declaration.value
         assert file_properties == properties
 
-    def create_image(self, path, color=RED, size=(64, 64), margin=0, margin_color=TRANSPARENT):
+    def create_image(self, path: str, color: tuple[int, int, int, int]=RED, size: tuple[int, int]=(64, 64), margin: int=0, margin_color: tuple[int, int, int, int]=TRANSPARENT) -> str:
         dirname = os.path.dirname(path)
         if not os.path.isdir(dirname):
             os.makedirs(dirname)
@@ -112,7 +116,13 @@ class TestGlue(unittest.TestCase):
             image.save(path)
         return os.path.abspath(path)
 
-    def call(self, options, capture=False):
+    @overload
+    def call(self, options: str, capture: Literal[False] = False) -> int: ...
+
+    @overload
+    def call(self, options: str, capture: Literal[True]) -> tuple[int, str]: ...
+
+    def call(self, options: str, capture: bool=False) -> int | tuple[int, str]:
         with redirect_stdout(StringIO()) as out:
             code = main(options.split())
         output = out.getvalue()
@@ -121,7 +131,7 @@ class TestGlue(unittest.TestCase):
             return code, output
         return code
 
-    def test_simple(self):
+    def test_simple(self) -> None:
         os.mkdir('simple')
         code = self.call("glue simple output")
         assert code == 4
@@ -150,7 +160,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_source(self):
+    def test_source(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue --source=simple output")
@@ -175,7 +185,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_output(self):
+    def test_output(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple --output=output")
@@ -200,14 +210,14 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_quiet(self):
+    def test_quiet(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code, out = self.call("glue simple output --quiet", capture=True)
         assert code == 0
         assert out == ""
 
-    def test_recursive(self):
+    def test_recursive(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         self.create_image("simple/sub/green.png", GREEN)
@@ -241,7 +251,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_project(self):
+    def test_project(self) -> None:
         # Empty project
         os.mkdir("sprites")
         code = self.call("glue sprites output --project")
@@ -295,7 +305,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_project_config_file(self):
+    def test_project_config_file(self) -> None:
 
         os.mkdir("sprites")
 
@@ -318,7 +328,7 @@ class TestGlue(unittest.TestCase):
         self.assertDoesNotExists("output/ignore.css")
         self.assertDoesNotExists("css/ignore.css")
 
-    def test_algorithm_diagonal(self):
+    def test_algorithm_diagonal(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         self.create_image("simple/yellow.png", YELLOW)
@@ -352,7 +362,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_algorithm_horizontal(self):
+    def test_algorithm_horizontal(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         self.create_image("simple/yellow.png", YELLOW)
@@ -386,7 +396,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_algorithm_horizontal_bottom(self):
+    def test_algorithm_horizontal_bottom(self) -> None:
         self.create_image("simple/red.png", RED, (64, 64))
         self.create_image("simple/blue.png", BLUE, (32, 32))
         self.create_image("simple/yellow.png", YELLOW, (16, 16))
@@ -420,7 +430,7 @@ class TestGlue(unittest.TestCase):
                         'width': '16px',
                         'height': '16px'})
 
-    def test_algorithm_vertical(self):
+    def test_algorithm_vertical(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         self.create_image("simple/yellow.png", YELLOW)
@@ -454,7 +464,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_algorithm_vertical_right(self):
+    def test_algorithm_vertical_right(self) -> None:
         self.create_image("simple/red.png", RED, (64, 64))
         self.create_image("simple/blue.png", BLUE, (32, 32))
         self.create_image("simple/yellow.png", YELLOW, (16, 16))
@@ -488,7 +498,7 @@ class TestGlue(unittest.TestCase):
                         'width': '16px',
                         'height': '16px'})
 
-    def test_no_img_with_img(self):
+    def test_no_img_with_img(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --no-img --img=folder")
@@ -511,7 +521,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_ordering(self):
+    def test_ordering(self) -> None:
         settings = {'crop': False, 'padding': '0', 'margin': '0', 'ratios': [1]}
         red_path = self.create_image("simple/red.png", RED, (64, 64))
         blue_path = self.create_image("simple/blue.png", BLUE, (32, 32))
@@ -550,7 +560,7 @@ class TestGlue(unittest.TestCase):
             assert red < blue
             assert blue < alpha
 
-    def test_css(self):
+    def test_css(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --css=styles")
@@ -575,13 +585,13 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_css_validation(self):
+    def test_css_validation(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/sub/red.png", RED)
         code = self.call("glue simple output --recursive")
         assert code == 3
 
-    def test_less(self):
+    def test_less(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --less")
@@ -596,7 +606,7 @@ class TestGlue(unittest.TestCase):
         # In the future we should use less in order to validate
         # this output less files.
 
-    def test_scss(self):
+    def test_scss(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --scss")
@@ -611,7 +621,7 @@ class TestGlue(unittest.TestCase):
         # In the future we should use scss in order to validate
         # this output scss files.
 
-    def test_namespace(self):
+    def test_namespace(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --namespace=style")
@@ -636,7 +646,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_empty_namespace(self):
+    def test_empty_namespace(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --namespace=")
@@ -661,7 +671,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_sprite_namespace(self):
+    def test_sprite_namespace(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --sprite-namespace=custom")
@@ -686,7 +696,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_sprite_namespace_with_var(self):
+    def test_sprite_namespace_with_var(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --sprite-namespace=custom-{sprite_name}")
@@ -711,7 +721,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_empty_sprite_namespace(self):
+    def test_empty_sprite_namespace(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --sprite-namespace=")
@@ -736,7 +746,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_empty_namespaces(self):
+    def test_empty_namespaces(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --sprite-namespace= --namespace=")
@@ -761,7 +771,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_url(self):
+    def test_url(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --url=http://static.domain.com/")
@@ -831,7 +841,7 @@ class TestGlue(unittest.TestCase):
                         'height': '64px'})
 
     @patch('glue.core.Sprite.hash')
-    def test_cachebuster(self, mocked_hash):
+    def test_cachebuster(self, mocked_hash: Mock) -> None:
         mocked_hash.__get__ = Mock(return_value="12345")
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -858,7 +868,7 @@ class TestGlue(unittest.TestCase):
                         'height': '64px'})
 
     @patch('glue.core.Sprite.hash')
-    def test_cachebuster_filename(self, mocked_hash):
+    def test_cachebuster_filename(self, mocked_hash: Mock) -> None:
         mocked_hash.__get__ = Mock(return_value="12345")
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -885,7 +895,7 @@ class TestGlue(unittest.TestCase):
                         'height': '64px'})
 
     @patch('glue.core.Sprite.hash')
-    def test_cachebuster_filename_only_sprites(self, mocked_hash):
+    def test_cachebuster_filename_only_sprites(self, mocked_hash: Mock) -> None:
         mocked_hash.__get__ = Mock(return_value="12345")
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -911,7 +921,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_separator_simple(self):
+    def test_separator_simple(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --separator=-")
@@ -936,7 +946,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_separator_camelcase(self):
+    def test_separator_camelcase(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --separator=camelcase")
@@ -962,7 +972,7 @@ class TestGlue(unittest.TestCase):
                         'height': '64px'})
 
     @patch('glue.core.Sprite.hash')
-    def test_css_template(self, mocked_hash):
+    def test_css_template(self, mocked_hash: Mock) -> None:
         mocked_hash.__get__ = Mock(return_value="12345")
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -982,7 +992,7 @@ class TestGlue(unittest.TestCase):
             assert content == f"custom css template for {12345}"
 
     @patch('glue.core.Sprite.hash')
-    def test_less_template(self, mocked_hash):
+    def test_less_template(self, mocked_hash: Mock) -> None:
         mocked_hash.__get__ = Mock(return_value="12345")
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -1002,7 +1012,7 @@ class TestGlue(unittest.TestCase):
             assert content == f"custom less template for {12345}"
 
     @patch('glue.core.Sprite.hash')
-    def test_scss_template(self, mocked_hash):
+    def test_scss_template(self, mocked_hash: Mock) -> None:
         mocked_hash.__get__ = Mock(return_value="12345")
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -1021,7 +1031,7 @@ class TestGlue(unittest.TestCase):
             content = f.read()
             assert content == f"custom scss template for {12345}"
 
-    def test_html(self):
+    def test_html(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --html")
@@ -1031,7 +1041,7 @@ class TestGlue(unittest.TestCase):
         self.assertExists("output/simple.css")
         self.assertExists("output/simple.html")
 
-    def test_json(self):
+    def test_json(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --json")
@@ -1047,7 +1057,7 @@ class TestGlue(unittest.TestCase):
         code = self.call("glue simple output --json")
         assert code == 0
 
-    def test_json_ratios(self):
+    def test_json_ratios(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --json --retina")
@@ -1066,7 +1076,7 @@ class TestGlue(unittest.TestCase):
             data = json.loads(f.read())
             assert isinstance(data['frames'], list)
 
-    def test_json_hash(self):
+    def test_json_hash(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --json --json-format=hash")
@@ -1078,7 +1088,7 @@ class TestGlue(unittest.TestCase):
             data = json.loads(f.read())
             assert isinstance(data['frames'], dict)
 
-    def test_img(self):
+    def test_img(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --img=images")
@@ -1103,7 +1113,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_no_img(self):
+    def test_no_img(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --no-img")
@@ -1126,7 +1136,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_crop(self):
+    def test_crop(self) -> None:
         self.create_image("simple/red.png", RED, margin=4)
         self.create_image("simple/blue.png", BLUE, margin=4)
         code = self.call("glue simple output --crop")
@@ -1151,7 +1161,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_crop_dirty_transparent_images(self):
+    def test_crop_dirty_transparent_images(self) -> None:
         WHITE_TRANSPARENT = (255, 255, 255, 0)
         self.create_image("simple/red.png", margin=4, margin_color=WHITE_TRANSPARENT)
         self.create_image("simple/blue.png", BLUE, margin=4, margin_color=WHITE_TRANSPARENT)
@@ -1177,7 +1187,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_padding(self):
+    def test_padding(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
 
@@ -1276,7 +1286,7 @@ class TestGlue(unittest.TestCase):
                         'width': '76px',
                         'height': '72px'})
 
-    def test_margin(self):
+    def test_margin(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
 
@@ -1375,7 +1385,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_png8(self):
+    def test_png8(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --png8")
@@ -1405,7 +1415,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_retina(self):
+    def test_retina(self) -> None:
 
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -1455,7 +1465,7 @@ class TestGlue(unittest.TestCase):
                         'width': '32px',
                         'height': '32px'}, ratio=2)
 
-    def test_retina_url(self):
+    def test_retina_url(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --retina --url=http://static.domain.com/")
@@ -1505,7 +1515,7 @@ class TestGlue(unittest.TestCase):
                         'height': '32px'}, ratio=2)
 
     @patch('glue.core.Sprite.hash')
-    def test_retina_cachebuster(self, mocked_hash):
+    def test_retina_cachebuster(self, mocked_hash: Mock) -> None:
         mocked_hash.__get__ = Mock(return_value="12345")
 
         self.create_image("simple/red.png", RED)
@@ -1556,7 +1566,7 @@ class TestGlue(unittest.TestCase):
                         'width': '32px',
                         'height': '32px'}, ratio=2)
 
-    def test_cocos2d(self):
+    def test_cocos2d(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --cocos2d")
@@ -1576,14 +1586,14 @@ class TestGlue(unittest.TestCase):
         assert code == 0
 
     @patch('glue.managers.simple.SimpleManager.process')
-    def test_debug(self, mock_process):
+    def test_debug(self, mock_process: Mock) -> None:
         mock_process.side_effect = Exception("Error!")
         os.mkdir('simple')
         code, output = self.call("glue simple output", capture=True)
         assert code == 1
         assert output == ''
 
-    def test_custom_paths(self):
+    def test_custom_paths(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple --css=output --img=output")
@@ -1608,7 +1618,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_sprite_config_files(self):
+    def test_sprite_config_files(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/sub/blue.png", BLUE)
         with open('simple/sprite.conf', 'w') as f:
@@ -1636,7 +1646,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_image_config_files(self):
+    def test_image_config_files(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
 
@@ -1665,7 +1675,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_pseudo_class(self):
+    def test_pseudo_class(self) -> None:
         self.create_image("simple/button.png", RED)
         self.create_image("simple/button__hover.png", BLUE)
         code = self.call("glue simple output")
@@ -1690,7 +1700,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_multiple_pseudo_class(self):
+    def test_multiple_pseudo_class(self) -> None:
         self.create_image("simple/button.png", RED)
         self.create_image("simple/button__hover__before.png", BLUE)
         code = self.call("glue simple output")
@@ -1715,7 +1725,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_custom_pseudo_class_separator(self):
+    def test_custom_pseudo_class_separator(self) -> None:
         self.create_image("simple/button.png", RED)
         self.create_image("simple/button_hover.png", BLUE)
         code = self.call("glue simple output --pseudo-class-separator=_")
@@ -1740,7 +1750,7 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
-    def test_no_css(self):
+    def test_no_css(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --no-css")
@@ -1749,7 +1759,7 @@ class TestGlue(unittest.TestCase):
         self.assertExists("output/simple.png")
         self.assertDoesNotExists("output/simple.css")
 
-    def test_no_css_with_css(self):
+    def test_no_css_with_css(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --no-css --css=folder")
@@ -1758,7 +1768,7 @@ class TestGlue(unittest.TestCase):
         self.assertExists("output/simple.png")
         self.assertDoesNotExists("output/folder/simple.css")
 
-    def test_no_css_validation(self):
+    def test_no_css_validation(self) -> None:
         """Test that CSS validations does not run if --no-css is present."""
         self.create_image("simple/red.png", RED)
         self.create_image("simple/red|.png", RED)
@@ -1768,7 +1778,7 @@ class TestGlue(unittest.TestCase):
         self.assertExists("output/simple.png")
         self.assertDoesNotExists("output/simple.css")
 
-    def test_caat(self):
+    def test_caat(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --caat")
@@ -1780,7 +1790,7 @@ class TestGlue(unittest.TestCase):
             data = json.loads(f.read())
             assert isinstance(data['sprites'], dict)
 
-    def test_caat_ratios(self):
+    def test_caat_ratios(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
         code = self.call("glue simple output --caat --retina")

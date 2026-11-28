@@ -1,3 +1,4 @@
+import argparse
 import os
 
 from .css import CssFormat
@@ -30,7 +31,7 @@ class LessFormat(CssFormat):
         """
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         group = parser.add_argument_group("CSS format options")
 
         group.add_argument("--less",

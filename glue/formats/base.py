@@ -1,26 +1,32 @@
+from __future__ import annotations
+
+import argparse
 import json
 import os
 import plistlib
 import textwrap
+from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from jinja2 import Template
 
 from glue import __version__
 from glue.helpers import nearest_fration, round_up
 
+if TYPE_CHECKING:
+    from ..core import Sprite
 
 class BaseFormat:
 
-    extension = None
+    extension: str | None = None
     build_per_ratio = False
 
-    def __init__(self, sprite):
+    def __init__(self, sprite: Sprite) -> None:
         self.sprite = sprite
 
-    def output_dir(self, *args, **kwargs):
-        return self.sprite.config[f'{self.format_label}_dir']
+    def output_dir(self, *args: Any, **kwargs: Any) -> str:
+        return cast(str, self.sprite.config[f'{self.format_label}_dir'])
 
-    def output_filename(self, ratio=None, *args, **kwargs):
+    def output_filename(self, ratio: float | None = None, *args: Any, **kwargs: Any) -> str:
         if self.build_per_ratio:
             if ratio is None:
                 msg = f"Format {self.__class__} output_filename requires a ratio."
@@ -31,50 +37,92 @@ class BaseFormat:
             return f'{self.sprite.name}{ratio_suffix}'
         return self.sprite.name
 
-    def output_path(self, *args, **kwargs):
+    def output_path(self, *args: Any, **kwargs: Any) -> str:
         return os.path.join(self.output_dir(*args, **kwargs), f'{self.output_filename(*args, **kwargs)}.{self.extension}')
 
-    def build(self):
+    def build(self) -> None:
         if self.build_per_ratio:
             for ratio in self.sprite.config['ratios']:
                 self.save(ratio=ratio)
         else:
             self.save()
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         raise NotImplementedError
 
-    def needs_rebuild(self):
+    def needs_rebuild(self) -> bool:
         return True
 
-    def validate(self):
+    def validate(self) -> bool | None:
         pass
 
     @property
-    def format_label(self):
+    def format_label(self) -> str:
         from glue.formats import formats
         return {v: k for k, v in formats.items()}[self.__class__]
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         pass
 
     @classmethod
-    def apply_parser_contraints(cls, parser, options):
+    def apply_parser_contraints(cls, parser: argparse.ArgumentParser, options: argparse.Namespace) -> None:
         pass
 
-    def fix_windows_path(self, path):
+    def fix_windows_path(self, path: str) -> str:
         if os.name == 'nt':
             path = path.replace('\\', '/')
         return path
 
+class ImageRatio(TypedDict):
+    filename: str
+    last: bool
+    x: int
+    y: int
+    abs_x: int
+    abs_y: int
+    height: int
+    width: int
+
+class Image(TypedDict):
+    filename: str
+    last: bool
+    x: int
+    y: int
+    abs_x: int
+    abs_y: int
+    height: int
+    width: int
+    original_width: int
+    original_height: int
+    ratios: dict[str, ImageRatio]
+
+class ContextRatio(TypedDict):
+    ratio: float
+    fraction: str
+    sprite_path: str
+    sprite_filename: str
+    width: int
+    height: int
+
+class Context(TypedDict):
+    version: str
+    hash: str
+    name: str
+    sprite_path: str
+    sprite_filename: str
+    width: int
+    height: int
+    images: list[Image]
+    ratios: dict[str, ContextRatio]
+
 
 class BaseTextFormat(BaseFormat):
 
-    def get_context(self, *args, **kwargs):
+    def get_context(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
         sprite_path = os.path.relpath(self.sprite.sprite_path(), self.output_dir())
         sprite_path = self.fix_windows_path(sprite_path)
-        context = {'version': __version__,
+        context: Context = {'version': __version__,
                    'hash': self.sprite.hash,
                    'name': self.sprite.name,
                    'sprite_path': sprite_path,
@@ -85,12 +133,13 @@ class BaseTextFormat(BaseFormat):
                    'ratios': {}}
 
         for i, img in enumerate(self.sprite.images):
+            assert(img.x is not None and img.y is not None)
             base_x = img.x * -1 - img.margin[3] * self.sprite.max_ratio
             base_y = img.y * -1 - img.margin[0] * self.sprite.max_ratio
             base_abs_x = img.x + img.margin[3] * self.sprite.max_ratio
             base_abs_y = img.y + img.margin[0] * self.sprite.max_ratio
 
-            image = {'filename': img.filename,
+            image: Image = {'filename': img.filename,
                          'last': i == len(self.sprite.images) - 1,
                          'x': round_up(base_x / self.sprite.max_ratio),
                          'y': round_up(base_y / self.sprite.max_ratio),
@@ -125,12 +174,12 @@ class BaseTextFormat(BaseFormat):
                                         'width': round_up(self.sprite.canvas_size[0] / self.sprite.max_ratio * r),
                                         'height': round_up(self.sprite.canvas_size[1] / self.sprite.max_ratio * r)}
 
-        return context
+        return cast(dict[str, Any], context)
 
-    def render(self, *args, **kwargs):
+    def render(self, *args: Any, **kwargs: Any) -> str:
         raise NotImplementedError
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         # Create the destination directory if required
         if not os.path.exists(self.output_dir(*args, **kwargs)):
             os.makedirs(self.output_dir(*args, **kwargs))
@@ -143,7 +192,7 @@ class BaseJSONFormat(BaseTextFormat):
 
     meta_key = 'meta'
 
-    def needs_rebuild(self):
+    def needs_rebuild(self) -> bool:
         for ratio in self.sprite.config['ratios']:
             json_path = self.output_path(ratio)
             try:
@@ -155,7 +204,7 @@ class BaseJSONFormat(BaseTextFormat):
                 return True
         return False
 
-    def render(self, *args, **kwargs):
+    def render(self, *args: Any, **kwargs: Any) -> str:
         return json.dumps(self.get_context(*args, **kwargs), indent=4)
 
 
@@ -163,11 +212,11 @@ class BasePlistFormat(BaseTextFormat):
 
     meta_key = 'metadata'
 
-    def render(self, *args, **kwargs):
+    def render(self, *args: Any, **kwargs: Any) -> str:
         context = self.get_context(*args, **kwargs)
         return plistlib.dumps(context).decode('unicode_escape')
 
-    def needs_rebuild(self):
+    def needs_rebuild(self) -> bool:
         for ratio in self.sprite.config['ratios']:
             cocos2d_path = self.output_path(ratio)
             try:
@@ -184,11 +233,11 @@ class JinjaTextFormat(BaseTextFormat):
 
     template = ''
 
-    def render(self, *args, **kwargs):
+    def render(self, *args: Any, **kwargs: Any) -> str:
         context = self.get_context(*args, **kwargs)
         template = self.template
         custom_template_config = f'{self.format_label}_template'
         if self.sprite.config.get(custom_template_config):
             with open(self.sprite.config[custom_template_config]) as f:
                 template = f.read()
-        return Template(textwrap.dedent(template).strip()).render(**context)
+        return cast(str, Template(textwrap.dedent(template).strip()).render(**context))

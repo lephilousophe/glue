@@ -1,4 +1,8 @@
+from __future__ import annotations
+
+import argparse
 import os
+from typing import Any
 
 from PIL import Image as PILImage
 from PIL import PngImagePlugin
@@ -15,7 +19,7 @@ class ImageFormat(BaseFormat):
     extension = 'png'
 
     @classmethod
-    def populate_argument_parser(cls, parser):
+    def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
         group = parser.add_argument_group("Sprite image options")
 
         group.add_argument("--img",
@@ -69,13 +73,13 @@ class ImageFormat(BaseFormat):
                            const='2,1',
                            help="Shortcut for --ratios=2,1")
 
-    def output_filename(self, *args, **kwargs):
+    def output_filename(self, *args: Any, **kwargs: Any) -> str:
         filename = super().output_filename(*args, **kwargs)
         if self.sprite.config['css_cachebuster_filename'] or self.sprite.config['css_cachebuster_only_sprites']:
             return f'{filename}_{self.sprite.hash}'
         return filename
 
-    def needs_rebuild(self):
+    def needs_rebuild(self) -> bool:
         for ratio in self.sprite.config['ratios']:
             image_path = self.output_path(ratio)
             try:
@@ -88,7 +92,7 @@ class ImageFormat(BaseFormat):
         return False
 
     @cached_property
-    def _raw_canvas(self):
+    def _raw_canvas(self) -> tuple[PILImage.Image, dict[str, Any]]:
         # Create the sprite canvas
         width, height = self.sprite.canvas_size
         canvas = PILImage.new('RGBA', (width, height), (0, 0, 0, 0))
@@ -122,7 +126,7 @@ class ImageFormat(BaseFormat):
             kwargs.update({'transparency': 255})
         return canvas, kwargs
 
-    def save(self, ratio):
+    def save(self, ratio: float) -> None:
         width, height = self.sprite.canvas_size
         canvas, kwargs = self._raw_canvas
 

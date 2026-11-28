@@ -1,6 +1,9 @@
+from ..core import Sprite
+
+
 class VerticalRightAlgorithm:
 
-    def process(self, sprite):
+    def process(self, sprite: Sprite) -> None:
         max_width = max(i.width for i in sprite.images)
         y = 0
         for image in sprite.images:

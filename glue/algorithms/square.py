@@ -1,10 +1,14 @@
+from __future__ import annotations
+
 import copy
+
+from ..core import Sprite
 
 
 class SquareAlgorithmNode:
 
-    def __init__(self, x=0, y=0, width=0, height=0, used=False,
-                 down=None, right=None):
+    def __init__(self, x: int=0, y: int=0, width: int=0, height: int=0, used: bool=False,
+                 down: SquareAlgorithmNode | None=None, right: SquareAlgorithmNode | None=None) -> None:
         """Node constructor.
 
         :param x: X coordinate.
@@ -23,7 +27,7 @@ class SquareAlgorithmNode:
         self.right = right
         self.down = down
 
-    def find(self, node, width, height):
+    def find(self, node: SquareAlgorithmNode, width: int, height: int) -> SquareAlgorithmNode | None:
         """Find a node to allocate this image size (width, height).
 
         :param node: Node to search in.
@@ -31,12 +35,13 @@ class SquareAlgorithmNode:
         :param height: Pixels to grow down (height).
         """
         if node.used:
+            assert(node.right is not None and node.down is not None)
             return self.find(node.right, width, height) or self.find(node.down, width, height)
         elif node.width >= width and node.height >= height:
             return node
         return None
 
-    def grow(self, width, height):
+    def grow(self, width: int, height: int) -> SquareAlgorithmNode | None:
         """ Grow the canvas to the most appropriate direction.
 
         :param width: Pixels to grow down (width).
@@ -59,7 +64,7 @@ class SquareAlgorithmNode:
 
         return None
 
-    def grow_right(self, width, height):
+    def grow_right(self, width: int, height: int) -> SquareAlgorithmNode | None:
         """Grow the canvas to the right.
 
         :param width: Pixels to grow down (width).
@@ -80,7 +85,7 @@ class SquareAlgorithmNode:
             return self.split(node, width, height)
         return None
 
-    def grow_down(self, width, height):
+    def grow_down(self, width: int, height: int) -> SquareAlgorithmNode | None:
         """Grow the canvas down.
 
         :param width: Pixels to grow down (width).
@@ -101,7 +106,7 @@ class SquareAlgorithmNode:
             return self.split(node, width, height)
         return None
 
-    def split(self, node, width, height):
+    def split(self, node: SquareAlgorithmNode, width: int, height: int) -> SquareAlgorithmNode | None:
         """Split the node to allocate a new one of this size.
 
         :param node: Node to be splitted.
@@ -122,7 +127,7 @@ class SquareAlgorithmNode:
 
 class SquareAlgorithm:
 
-    def process(self, sprite):
+    def process(self, sprite: Sprite) -> None:
 
         root = SquareAlgorithmNode(width=sprite.images[0].absolute_width,
                                    height=sprite.images[0].absolute_height)
@@ -135,5 +140,6 @@ class SquareAlgorithm:
             else:  # Grow the canvas
                 node = root.grow(image.absolute_width, image.absolute_height)
 
+            assert(node is not None)
             image.x = node.x
             image.y = node.y

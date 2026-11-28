@@ -1,6 +1,9 @@
+from ..core import Sprite
+
+
 class HorizontalBottomAlgorithm:
 
-    def process(self, sprite):
+    def process(self, sprite: Sprite) -> None:
         max_height = max(i.height for i in sprite.images)
         x = 0
         for image in sprite.images:

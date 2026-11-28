@@ -1,9 +1,12 @@
 #!/usr/bin/env python
+from __future__ import annotations
+
 import argparse
 import os
 import sys
 from contextlib import redirect_stdout
 from io import StringIO
+from typing import Any
 
 import PIL
 
@@ -11,7 +14,7 @@ from glue import __version__, exceptions, managers
 from glue.formats import formats
 
 
-def main(argv=None):
+def main(argv: list[str] | None=None) -> int:
 
     argv = (argv or sys.argv)[1:]
 
@@ -109,7 +112,7 @@ def main(argv=None):
     group = parser.add_argument_group("Deprecated options")
     deprecated_arguments = {}
 
-    def add_deprecated_argument(*args, **kwargs):
+    def add_deprecated_argument(*args: Any, **kwargs: Any) -> None:
         group.add_argument(*args, **kwargs)
         deprecated_arguments[kwargs['dest']] = args[0]
 
@@ -215,12 +218,14 @@ def main(argv=None):
     for format in options.enabled_formats:
         formats[format].apply_parser_contraints(parser, options)
 
+    manager_cls: type[managers.base.BaseManager]
     if options.project:
         manager_cls = managers.ProjectManager
     else:
         manager_cls = managers.SimpleManager
 
     # Generate manager or defer the creation to a WatchManager
+    manager: managers.base.Manager
     if options.watch:
         manager = managers.WatchManager(manager_cls, vars(options))
     else:
