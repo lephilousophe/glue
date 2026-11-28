@@ -1,3 +1,5 @@
+import enum
+
 from fractions import Fraction
 
 
@@ -17,15 +19,9 @@ def nearest_fration(value):
     return f'{f.numerator}/{f.denominator}'
 
 
-class _Missing:
-    """ Missing object necessary for cached_property"""
-    def __repr__(self):
-        return 'no value'
-
-    def __reduce__(self):
-        return '_missing'
-
-_missing = _Missing()
+class _Missing(enum.Enum):
+    token = 0
+_missing = _Missing.token
 
 
 class cached_property:
