@@ -27,7 +27,7 @@ class ConfigurableFromFile:
             keys = config.options(section)
         except configparser.NoSectionError:
             return {}
-        return dict([[k, clean(config.get(section, k))] for k in keys])
+        return {k: clean(config.get(section, k)) for k in keys}
 
 
 class Image(ConfigurableFromFile):
