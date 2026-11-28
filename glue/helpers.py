@@ -1,7 +1,4 @@
-import contextlib
-import sys
 from fractions import Fraction
-from io import StringIO
 
 
 def round_up(value):
@@ -54,13 +51,3 @@ class cached_property:
             value = self.func(obj)
             obj.__dict__[self.__name__] = value
         return value
-
-
-@contextlib.contextmanager
-def redirect_stdout(stream=None):
-    stream = stream or StringIO()
-    sys.stdout = stream
-    try:
-        yield
-    finally:
-        sys.stdout = sys.__stdout__

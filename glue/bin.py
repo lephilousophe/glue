@@ -2,12 +2,13 @@
 import argparse
 import os
 import sys
+from contextlib import redirect_stdout
+from io import StringIO
 
 from PIL import Image as PImage
 
 from glue import __version__, exceptions, managers
 from glue.formats import formats
-from glue.helpers import redirect_stdout
 
 
 def main(argv=None):
@@ -227,7 +228,7 @@ def main(argv=None):
 
     try:
         if options.quiet:
-            with redirect_stdout():
+            with redirect_stdout(StringIO()):
                 manager.process()
         else:
             manager.process()

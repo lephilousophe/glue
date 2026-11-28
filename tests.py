@@ -1,15 +1,12 @@
 import json
 import logging
 import os
-import shutil
-import unittest
-
-try:
-    from StringIO import StringIO
-except ImportError:
-    from io import StringIO
-
 import plistlib
+import shutil
+import sys
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import Mock, patch
 
 import css_parser
@@ -17,7 +14,6 @@ from PIL import Image as PILImage
 
 from glue.bin import main
 from glue.core import Image
-from glue.helpers import redirect_stdout
 
 RED = (255, 0, 0, 255)
 CYAN = (0, 255, 255, 255)
@@ -48,8 +44,20 @@ class TestGlue(unittest.TestCase):
         os.makedirs(self.output_path)
         self.pwd = os.getcwd()
         os.chdir(self.output_path)
+        self.stderr = None
+        if sys.stderr == sys.__stderr__:
+            sys.stderr = self.stderr = StringIO()
+        self.stdout = None
+        if sys.stdout == sys.__stdout__:
+            sys.stdout = self.stdout = StringIO()
 
     def tearDown(self):
+        if sys.stdout == self.stdout:
+            sys.stdout = sys.__stdout__
+            self.stdout = None
+        if sys.stderr == self.stderr:
+            sys.stderr = sys.__stderr__
+            self.stderr = None
         os.chdir(self.pwd)
         shutil.rmtree(self.output_path, True)
 
@@ -105,8 +113,7 @@ class TestGlue(unittest.TestCase):
         return os.path.abspath(path)
 
     def call(self, options, capture=False):
-        out = StringIO()
-        with redirect_stdout(out):
+        with redirect_stdout(StringIO()) as out:
             code = main(options.split())
         output = out.getvalue()
         out.close()
