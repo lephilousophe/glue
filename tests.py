@@ -106,7 +106,7 @@ class TestGlue(unittest.TestCase):
         image = PILImage.new('RGB', size, color)
         if margin:
             background = PILImage.new('RGBA', [x + margin for x in size], margin_color)
-            background.paste(image, tuple(map(int, (margin / 2, margin / 2))))
+            background.paste(image, (margin // 2, margin // 2))
             background.save(path)
         else:
             image.save(path)
