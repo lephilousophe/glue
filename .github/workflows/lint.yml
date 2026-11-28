@@ -1,0 +1,16 @@
+name: Lint
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    name: Linting
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: pip install . --group lint
+      - name: Lint
+        run: ruff check
+      - name: Type check
+        run: mypy

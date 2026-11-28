@@ -1,0 +1,32 @@
+name: pytest
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version:
+          - '3.15'
+          - '3.14'
+          - '3.13'
+          - '3.12'
+          - '3.11'
+          - '3.10'
+          - '3.9'
+    name: pytest on Python ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the latest version of uv and set the python version
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache-python: true
+          activate-environment: true
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+      - name: Install dependencies
+        run: uv pip install . --group tests
+      - name: Run tests
+        run: uv run pytest --no-cov
