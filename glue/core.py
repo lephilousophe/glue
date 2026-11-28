@@ -211,12 +211,12 @@ class Sprite(ConfigurableFromFile):
         """
         hash_list = []
         for image in self.images:
-            hash_list.extend((os.path.relpath(image.path), image._image_data))
+            hash_list.extend((os.path.relpath(image.path).encode('utf-8'), image._image_data))
 
         for key, value in self.config.items():
-            hash_list.extend((key, value))
+            hash_list.extend((key.encode('utf-8'), str(value).encode('utf-8')))
 
-        return hashlib.sha1(''.join(map(str, hash_list)).encode('utf-8')).hexdigest()[:10] # ruff: ignore [hashlib-insecure-hash-function]
+        return hashlib.sha1(b''.join(hash_list)).hexdigest()[:10] # ruff: ignore [hashlib-insecure-hash-function]
 
     @cached_property
     def canvas_size(self):
