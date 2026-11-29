@@ -19,6 +19,9 @@ from PIL import Image as PILImage
 from glue.bin import main
 from glue.core import Image
 
+# Fix argparse messages on Windows
+sys.modules['__main__'].__spec__ = None
+
 RED = (255, 0, 0, 255)
 CYAN = (0, 255, 255, 255)
 PINK = (255, 0, 255, 255)
