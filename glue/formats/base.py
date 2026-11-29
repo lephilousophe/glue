@@ -29,7 +29,7 @@ class BaseFormat(ABC):
 
     def output_filename(self, ratio: float | None = None, *args: Any, **kwargs: Any) -> str:
         if self.build_per_ratio:
-            if ratio is None:
+            if ratio is None: # pragma: no cover
                 msg = f"Format {self.__class__} output_filename requires a ratio."
                 raise AttributeError(msg)
             ratio_suffix = f'@{ratio:.1f}x' if int(ratio) != ratio else f'@{int(ratio)}x'

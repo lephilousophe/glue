@@ -174,13 +174,6 @@ def main() -> int:
     if options.output:
         options.output = os.path.abspath(options.output)
 
-    # Check that both the source and the output are present. Output "enough"
-    # information can be tricky as you can choose different outputs for each
-    # of the available formats. If it is present make it absolute.
-    if not options.source:
-        parser.error("Source required. Please specify a source using "
-                      "--source or the first positional argument.")
-
     if options.output:
         for format in options.enabled_formats:
             format_option = f'{format}_dir'
