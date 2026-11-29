@@ -26,6 +26,7 @@ class SquareAlgorithmNode:
         self.used = used
         self.right = right
         self.down = down
+        assert(not used or (right is not None and down is not None))
 
     def find(self, node: SquareAlgorithmNode, width: int, height: int) -> SquareAlgorithmNode | None:
         """Find a node to allocate this image size (width, height).
@@ -47,6 +48,8 @@ class SquareAlgorithmNode:
         :param width: Pixels to grow down (width).
         :param height: Pixels to grow down (height).
         """
+        # If we are smaller than the new object, we would need to add
+        # more than one node
         can_grow_d = width <= self.width
         can_grow_r = height <= self.height
 
@@ -62,7 +65,7 @@ class SquareAlgorithmNode:
         elif can_grow_d:
             return self.grow_down(width, height)
 
-        return None
+        return None # pragma: no cover
 
     def grow_right(self, width: int, height: int) -> SquareAlgorithmNode | None:
         """Grow the canvas to the right.
@@ -83,7 +86,7 @@ class SquareAlgorithmNode:
         node = self.find(self, width, height)
         if node:
             return self.split(node, width, height)
-        return None
+        return None # pragma: no cover
 
     def grow_down(self, width: int, height: int) -> SquareAlgorithmNode | None:
         """Grow the canvas down.
@@ -104,7 +107,7 @@ class SquareAlgorithmNode:
         node = self.find(self, width, height)
         if node:
             return self.split(node, width, height)
-        return None
+        return None # pragma: no cover
 
     def split(self, node: SquareAlgorithmNode, width: int, height: int) -> SquareAlgorithmNode | None:
         """Split the node to allocate a new one of this size.

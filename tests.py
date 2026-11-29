@@ -369,6 +369,107 @@ class TestGlue(unittest.TestCase):
         self.assertDoesNotExists("output/ignore.css")
         self.assertDoesNotExists("css/ignore.css")
 
+    def test_algorithm_square(self) -> None:
+        # should grow right
+        self.create_image("simple/red.png", RED, (16, 32))
+        self.create_image("simple/blue.png", BLUE, (16, 16))
+        code = self.call("glue simple output --algorithm=square")
+        assert code == 0
+
+        self.assertExists("output/simple.png")
+        self.assertExists("output/simple.css")
+        self.assertColor("output/simple.png", RED, ((0, 0), (15, 31)))
+        self.assertColor("output/simple.png", BLUE, ((16, 0), (31, 15)))
+
+        self.assertCSS("output/simple.css", '.sprite-simple-red',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '0 0',
+                        'width': '16px',
+                        'height': '32px'})
+
+        self.assertCSS("output/simple.css", '.sprite-simple-blue',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '-16px 0',
+                        'width': '16px',
+                        'height': '16px'})
+
+        # should grow down
+        self.create_image("simple/red.png", RED, (32, 16))
+        self.create_image("simple/blue.png", BLUE, (16, 16))
+        code = self.call("glue simple output --algorithm=square")
+        assert code == 0
+
+        self.assertExists("output/simple.png")
+        self.assertExists("output/simple.css")
+        self.assertColor("output/simple.png", RED, ((0, 0), (31, 15)))
+        self.assertColor("output/simple.png", BLUE, ((0, 16), (15, 31)))
+
+        self.assertCSS("output/simple.css", '.sprite-simple-red',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '0 0',
+                        'width': '32px',
+                        'height': '16px'})
+
+        self.assertCSS("output/simple.css", '.sprite-simple-blue',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '0 -16px',
+                        'width': '16px',
+                        'height': '16px'})
+
+        # can grow right
+        self.create_image("simple/red.png", RED, (24, 64))
+        self.create_image("simple/blue.png", BLUE, (48, 32))
+        code = self.call("glue simple output --algorithm=square")
+        assert code == 0
+
+        self.assertExists("output/simple.png")
+        self.assertExists("output/simple.css")
+        self.assertColor("output/simple.png", RED, ((0, 0), (23, 63)))
+        self.assertColor("output/simple.png", BLUE, ((24, 0), (63, 31)))
+
+        self.assertCSS("output/simple.css", '.sprite-simple-red',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '0 0',
+                        'width': '24px',
+                        'height': '64px'})
+
+        self.assertCSS("output/simple.css", '.sprite-simple-blue',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '-24px 0',
+                        'width': '48px',
+                        'height': '32px'})
+
+        # can grow down
+        self.create_image("simple/red.png", RED, (64, 24))
+        self.create_image("simple/blue.png", BLUE, (32, 48))
+        code = self.call("glue simple output --algorithm=square")
+        assert code == 0
+
+        self.assertExists("output/simple.png")
+        self.assertExists("output/simple.css")
+        self.assertColor("output/simple.png", RED, ((0, 0), (63, 23)))
+        self.assertColor("output/simple.png", BLUE, ((0, 24), (31, 63)))
+
+        self.assertCSS("output/simple.css", '.sprite-simple-red',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '0 0',
+                        'width': '64px',
+                        'height': '24px'})
+
+        self.assertCSS("output/simple.css", '.sprite-simple-blue',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '0 -24px',
+                        'width': '32px',
+                        'height': '48px'})
+
     def test_algorithm_diagonal(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
