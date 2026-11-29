@@ -189,6 +189,12 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
+        # Rebuild in order to test the ``needs_rebuild`` method
+        code, output = self.call("glue simple output", True)
+        assert code == 0
+        for format_name in ('img', 'css'):
+            assert f"\nFormat '{format_name}' for sprite 'simple' already exists...\n" in output
+
     def test_source(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -1095,10 +1101,20 @@ class TestGlue(unittest.TestCase):
         with open('output/simple.json', encoding='utf-8-sig') as f:
             data = json.loads(f.read())
             assert isinstance(data['frames'], list)
+            assert {f['filename'] for f in data['frames']} == {'blue.png', 'red.png'}
 
         # Rebuild in order to test the ``needs_rebuild`` method
-        code = self.call("glue simple output --json")
+        code, output = self.call("glue simple output --json", True)
         assert code == 0
+        for format_name in ('img', 'json'):
+            assert f"\nFormat '{format_name}' for sprite 'simple' already exists...\n" in output
+
+        # Rebuild with different option in order to test the ``needs_rebuild`` method
+        code = self.call("glue simple output --json --json-format=hash")
+        with open('output/simple.json', encoding='utf-8-sig') as f:
+            data = json.loads(f.read())
+            assert isinstance(data['frames'], dict)
+            assert data['frames'].keys() == {'blue.png', 'red.png'}
 
     def test_json_ratios(self) -> None:
         self.create_image("simple/red.png", RED)
@@ -1625,8 +1641,27 @@ class TestGlue(unittest.TestCase):
         assert set(meta.keys()) == {'frames', 'metadata'}
         assert set(meta['frames'].keys()) == {'blue.png', 'red.png'}
 
+        # Rebuild with change in order to test the ``needs_rebuild`` method
+        self.create_image("simple/green.png", GREEN)
         code = self.call("glue simple output --cocos2d")
         assert code == 0
+
+        self.assertExists("output/simple.png")
+        self.assertExists("output/simple.plist")
+        self.assertColor("output/simple.png", RED, ((0, 0), (63, 63)))
+        self.assertColor("output/simple.png", GREEN, ((64, 0), (127, 63)))
+        self.assertColor("output/simple.png", BLUE, ((0, 64), (63, 127)))
+
+        with open("output/simple.plist", 'rb') as f:
+            meta = plistlib.load(f)
+        assert set(meta.keys()) == {'frames', 'metadata'}
+        assert set(meta['frames'].keys()) == {'blue.png', 'green.png', 'red.png'}
+
+        # Rebuild in order to test the ``needs_rebuild`` method
+        code, output = self.call("glue simple output --cocos2d", True)
+        assert code == 0
+        for format_name in ('img', 'cocos2d'):
+            assert f"\nFormat '{format_name}' for sprite 'simple' already exists...\n" in output
 
     @patch('glue.managers.simple.SimpleManager.process')
     def test_debug(self, mock_process: Mock) -> None:
