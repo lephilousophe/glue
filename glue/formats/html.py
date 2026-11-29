@@ -50,8 +50,8 @@ class HtmlFormat(CssFormat):
 
     @classmethod
     def apply_parser_contraints(cls, parser: argparse.ArgumentParser, options: argparse.Namespace) -> None:
-        if 'html' in options.enabled_formats and 'css' not in options.enabled_formats:
-            parser.error("You can't use --html without --css.")
+        # css is automatically enabled when html is
+        assert('html' not in options.enabled_formats or 'css' in options.enabled_formats)
 
     def get_context(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context(*args, **kwargs)
