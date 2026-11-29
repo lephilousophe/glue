@@ -25,6 +25,9 @@ PINK = (255, 0, 255, 255)
 BLUE = (0, 0, 255, 255)
 GREEN = (0, 255, 0, 255)
 YELLOW = (255, 255, 0, 255)
+BLACK = (0, 0, 0, 255)
+GREY = (128, 128, 128, 255)
+WHITE = (255, 255, 255, 255)
 TRANSPARENT = (0, 0, 0, 0)
 
 COLORS = {RED: 'RED',
@@ -33,6 +36,9 @@ COLORS = {RED: 'RED',
           BLUE: 'BLUE',
           GREEN: 'GREEN',
           YELLOW: 'YELLOW',
+          BLACK: 'BLACK',
+          GREY: 'GREY',
+          WHITE: 'WHITE',
           TRANSPARENT: 'TRANSPARENT'}
 
 
@@ -1902,6 +1908,30 @@ class TestGlue(unittest.TestCase):
         err.close()
         assert code == 2
         assert "Error: PIL failed to decode image: " in error
+
+    def test_8bit_img(self) -> None:
+        os.mkdir('simple')
+
+        image = PILImage.new('L', (64, 64), 0)
+        image.save('simple/black.png')
+        image = PILImage.new('L', (64, 64), 255)
+        image.save('simple/white.png')
+        image = PILImage.new('L', (64, 64), 0)
+        image.info['transparency'] = 0
+        for y in range(64):
+            image.putpixel((63, y), 128)
+        image.save('simple/alpha.png')
+
+        code = self.call("glue simple output")
+        assert code == 0
+
+        self.assertExists("output/simple.png")
+        self.assertExists("output/simple.css")
+        self.assertColor("output/simple.png", WHITE, ((0, 0), (63, 63)))
+        self.assertColor("output/simple.png", BLACK, ((64, 0), (127, 63)))
+        self.assertColor("output/simple.png", TRANSPARENT, ((0, 64), (62, 127)))
+        self.assertColor("output/simple.png", GREY, ((63, 64), (63, 127)))
+
 
 if __name__ == '__main__': # pragma: no cover
     unittest.main()
