@@ -1450,6 +1450,22 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
+        # No margin
+        code = self.call("glue simple output --margin=")
+        assert code == 0
+
+        self.assertExists("output/simple.png")
+        self.assertExists("output/simple.css")
+        self.assertColor("output/simple.png", RED, ((0, 0), (63, 63)))
+        self.assertColor("output/simple.png", BLUE, ((64, 0), (127, 63)))
+
+        self.assertCSS("output/simple.css", '.sprite-simple-red',
+                       {'background-image': "url(simple.png)",
+                        'background-repeat': 'no-repeat',
+                        'background-position': '0 0',
+                        'width': '64px',
+                        'height': '64px'})
+
     def test_png8(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
