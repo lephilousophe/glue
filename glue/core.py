@@ -158,7 +158,8 @@ class Image(ConfigurableFromFile):
         ordering = self.config['algorithm_ordering']
         ordering = ordering.removeprefix('-')
 
-        if ordering == "filename":
+        # square algorithm needs a sorting based on size
+        if ordering == "filename" and self.config['algorithm'] != 'square':
             return self.filename > img.filename
         if ordering == 'width':
             return self.absolute_width <= img.absolute_width

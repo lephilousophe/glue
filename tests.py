@@ -670,6 +670,8 @@ class TestGlue(unittest.TestCase):
         alpha_path = self.create_image("simple/alpha.png", YELLOW, (32, 32))
 
         with redirect_stdout(StringIO()):
+            settings['algorithm'] = None
+
             # maxside
             settings['algorithm_ordering'] = 'maxside'
             red = Image(red_path, settings)
