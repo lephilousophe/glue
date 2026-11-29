@@ -30,3 +30,12 @@ jobs:
         run: uv pip install . --group tests
       - name: Run tests
         run: uv run pytest --no-cov
+  pytest-windows:
+    runs-on: windows-latest
+    name: pytest on Windows
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: pip install . --group tests
+      - name: Run tests
+        run: pytest --no-cov
