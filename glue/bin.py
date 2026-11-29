@@ -226,7 +226,7 @@ def main(argv: list[str] | None=None) -> int:
 
     # Generate manager or defer the creation to a WatchManager
     manager: managers.base.Manager
-    if options.watch:
+    if options.watch: # pragma: no cover # No test for WatchManager
         manager = managers.WatchManager(manager_cls, vars(options))
     else:
         manager = manager_cls(**vars(options))

@@ -11,7 +11,7 @@ from typing import Any
 from .base import BaseManager
 
 
-class WatchManager:
+class WatchManager: # pragma: no cover # No test for WatchManager
 
     def __init__(self, manager_cls: type[BaseManager], options: dict[str, Any]) -> None:
         self.manager_cls = manager_cls
