@@ -53,4 +53,4 @@ class BaseManager(ABC):
                     print(f"Format '{format_name}' for sprite '{sprite.name}' needs rebuild...")
                     format.build()
                 else:
-                    print(f"Format '{format_name}'' for sprite '{sprite.name}' already exists...")
+                    print(f"Format '{format_name}' for sprite '{sprite.name}' already exists...")
