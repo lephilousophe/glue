@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import argparse
 import os
+from functools import cached_property
 from typing import Any
 
 from PIL import Image as PILImage
 from PIL import PngImagePlugin
 
 from glue import __version__
-from glue.helpers import cached_property, round_up
+from glue.helpers import round_up
 
 from .base import BaseFormat
 

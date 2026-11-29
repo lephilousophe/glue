@@ -6,13 +6,14 @@ import hashlib
 import io
 import os
 import re
+from functools import cached_property
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from PIL import Image as PILImage
 
 from glue.exceptions import PILUnavailableError, SourceImagesNotFoundError
 from glue.formats import ImageFormat
-from glue.helpers import cached_property, round_up
+from glue.helpers import round_up
 
 if TYPE_CHECKING:
     class HasConfigPath(Protocol):
