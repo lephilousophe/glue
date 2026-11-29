@@ -1891,5 +1891,17 @@ class TestGlue(unittest.TestCase):
             data = json.loads(f.read())
             assert isinstance(data['sprites'], dict)
 
+    def test_unreadable(self) -> None:
+        os.mkdir('simple')
+
+        with open("simple/invalid.png", "wb") as img:
+            img.write(b'INVALID')
+        with redirect_stderr(StringIO()) as err:
+            code = self.call("glue simple output")
+        error = err.getvalue()
+        err.close()
+        assert code == 2
+        assert "Error: PIL failed to decode image: " in error
+
 if __name__ == '__main__': # pragma: no cover
     unittest.main()

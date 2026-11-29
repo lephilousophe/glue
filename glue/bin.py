@@ -237,8 +237,8 @@ def main() -> int:
     except exceptions.NoSpritesFoldersFoundError as e:
         sys.stderr.write(f"Error: No sprites folders found in {e.args[0]}.\n")
         return e.error_code
-    except exceptions.PILUnavailableError as e:
-        sys.stderr.write(f"Error: PIL {e.args[0]} decoder is unavailable"
+    except exceptions.PILError as e:
+        sys.stderr.write(f"Error: PIL failed to decode image: {e.args[0]}.\n"
                           "Please read the documentation and "
                           "install it before spriting this kind of "
                           "images.\n")

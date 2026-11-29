@@ -3,7 +3,7 @@ class GlueError(Exception):
     error_code = 999
 
 
-class PILUnavailableError(GlueError):
+class PILError(GlueError):
     """Raised if some PIL decoder isn't available."""
     error_code = 2
 

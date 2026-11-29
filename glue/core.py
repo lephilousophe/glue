@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from PIL import Image as PILImage
 
-from glue.exceptions import PILUnavailableError, SourceImagesNotFoundError
+from glue.exceptions import PILError, SourceImagesNotFoundError
 from glue.formats import ImageFormat
 from glue.helpers import round_up
 
@@ -76,7 +76,7 @@ class Image(ConfigurableFromFile):
             else:
                 img.paste(source_image, (0, 0))
         except OSError as e:
-            raise PILUnavailableError(e.args[0].split()[1]) from e
+            raise PILError(str(e)) from e
         finally:
             imageio.close()
 
