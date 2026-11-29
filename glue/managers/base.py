@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any, Protocol
 
 from glue.core import Sprite
@@ -9,7 +10,7 @@ if TYPE_CHECKING:
 else:
     class Manager: ...
 
-class BaseManager:
+class BaseManager(ABC):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         self.config = kwargs
@@ -30,8 +31,9 @@ class BaseManager:
         sprite = Sprite(path=path, config=self.config)
         self.sprites.append(sprite)
 
+    @abstractmethod
     def find_sprites(self) -> None:
-        raise NotImplementedError
+        ...
 
     def validate(self) -> None:
         """Validate all sprites inside this manager."""

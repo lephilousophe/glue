@@ -61,5 +61,6 @@ class HtmlFormat(CssFormat):
     def needs_rebuild(self) -> bool:
         return True
 
-    def validate(self) -> bool:
-        return True
+    def validate(self) -> None:
+        # Disable CSS validator
+        return None

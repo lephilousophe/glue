@@ -5,6 +5,7 @@ import json
 import os
 import plistlib
 import textwrap
+from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from jinja2 import Template
@@ -15,7 +16,7 @@ from glue.helpers import nearest_fration, round_up
 if TYPE_CHECKING:
     from ..core import Sprite
 
-class BaseFormat:
+class BaseFormat(ABC):
 
     extension: str | None = None
     build_per_ratio = False
@@ -47,14 +48,15 @@ class BaseFormat:
         else:
             self.save()
 
+    @abstractmethod
     def save(self, *args: Any, **kwargs: Any) -> None:
-        raise NotImplementedError
+        ...
 
     def needs_rebuild(self) -> bool:
-        return True
+        return True # pragma: no cover
 
-    def validate(self) -> bool | None:
-        pass
+    def validate(self) -> None:
+        return None
 
     @property
     def format_label(self) -> str:
@@ -63,11 +65,11 @@ class BaseFormat:
 
     @classmethod
     def populate_argument_parser(cls, parser: argparse.ArgumentParser) -> None:
-        pass
+        return None # pragma: no cover
 
     @classmethod
     def apply_parser_contraints(cls, parser: argparse.ArgumentParser, options: argparse.Namespace) -> None:
-        pass
+        return None
 
     def fix_windows_path(self, path: str) -> str:
         if os.name == 'nt': # pragma: no cover
@@ -176,8 +178,9 @@ class BaseTextFormat(BaseFormat):
 
         return cast(dict[str, Any], context)
 
+    @abstractmethod
     def render(self, *args: Any, **kwargs: Any) -> str:
-        raise NotImplementedError
+        ...
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         # Create the destination directory if required
