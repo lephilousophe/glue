@@ -7,8 +7,8 @@ import plistlib
 import shutil
 import sys
 import unittest
-from collections.abc import Iterable
-from contextlib import redirect_stdout
+from collections.abc import Generator, Iterable
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from io import StringIO
 from typing import Literal, cast, overload
 from unittest.mock import Mock, patch
@@ -132,6 +132,33 @@ class TestGlue(unittest.TestCase):
         if capture:
             return code, output
         return code
+
+    @contextmanager
+    def assertParserError(self, msg: str) -> Generator[None]:
+        with (self.assertRaises(SystemExit) as cm,
+              redirect_stderr(StringIO()) as err):
+            yield
+        exc = cm.exception
+        assert exc.code == 2
+        error = err.getvalue()
+        err.close()
+        assert msg in error.split('\n')
+
+    def test_bad_args(self) -> None:
+        with self.assertParserError("glue: error: You must provide the folder containing the sprites using the first positional argument or --source."):
+            self.call("glue")
+
+        with self.assertParserError("glue: error: Directory not found: 'simple'"):
+            self.call("glue simple output")
+
+        with self.assertParserError("glue: error: --debug argument is deprecated since v0.3"):
+            self.call("glue --debug")
+
+        os.mkdir('simple')
+        with self.assertParserError("glue: error: img output required. Please specify an output for img using --output, the second positional argument or --img=<DIR>"):
+            self.call("glue simple")
+        with self.assertParserError("glue: error: Output required. Please specify an output for the sprite image using --output, the second positional argument or --img=<DIR>"):
+            self.call("glue simple --img=")
 
     def test_simple(self) -> None:
         os.mkdir('simple')
@@ -923,6 +950,20 @@ class TestGlue(unittest.TestCase):
                         'width': '64px',
                         'height': '64px'})
 
+    def test_cachebuster_args_error(self) -> None:
+        self.create_image("simple/red.png", RED)
+        self.create_image("simple/blue.png", BLUE)
+
+        msg = "glue: error: You can't use --cachebuster, --cachebuster-filename or --cachebuster-filename-only-sprites at the same time."
+        with self.assertParserError(msg):
+            self.call("glue simple output --cachebuster --cachebuster-filename --cachebuster-filename-only-sprites")
+        with self.assertParserError(msg):
+            self.call("glue simple output --cachebuster --cachebuster-filename")
+        with self.assertParserError(msg):
+            self.call("glue simple output --cachebuster --cachebuster-filename-only-sprites")
+        with self.assertParserError(msg):
+            self.call("glue simple output --cachebuster-filename --cachebuster-filename-only-sprites")
+
     def test_separator_simple(self) -> None:
         self.create_image("simple/red.png", RED)
         self.create_image("simple/blue.png", BLUE)
@@ -1591,9 +1632,13 @@ class TestGlue(unittest.TestCase):
     def test_debug(self, mock_process: Mock) -> None:
         mock_process.side_effect = Exception("Error!")
         os.mkdir('simple')
-        code, output = self.call("glue simple output", capture=True)
+        with redirect_stderr(StringIO()) as err:
+            code, output = self.call("glue simple output", capture=True)
+        error = err.getvalue()
+        err.close()
         assert code == 1
         assert output == ''
+        assert "\nException: Error!\n" in error
 
     def test_custom_paths(self) -> None:
         self.create_image("simple/red.png", RED)
