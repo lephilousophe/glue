@@ -70,7 +70,7 @@ class BaseFormat:
         pass
 
     def fix_windows_path(self, path: str) -> str:
-        if os.name == 'nt':
+        if os.name == 'nt': # pragma: no cover
             path = path.replace('\\', '/')
         return path
 

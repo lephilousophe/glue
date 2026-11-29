@@ -49,17 +49,17 @@ class TestGlue(unittest.TestCase):
         self.pwd = os.getcwd()
         os.chdir(self.output_path)
         self.stderr = None
-        if sys.stderr == sys.__stderr__:
+        if sys.stderr == sys.__stderr__: # pragma: no cover
             sys.stderr = self.stderr = StringIO()
         self.stdout = None
-        if sys.stdout == sys.__stdout__:
+        if sys.stdout == sys.__stdout__: # pragma: no cover
             sys.stdout = self.stdout = StringIO()
 
     def tearDown(self) -> None:
-        if sys.stdout == self.stdout:
+        if sys.stdout == self.stdout: # pragma: no cover
             sys.stdout = sys.__stdout__
             self.stdout = None
-        if sys.stderr == self.stderr:
+        if sys.stderr == self.stderr: # pragma: no cover
             sys.stderr = sys.__stderr__
             self.stderr = None
         os.chdir(self.pwd)
@@ -1809,5 +1809,5 @@ class TestGlue(unittest.TestCase):
             data = json.loads(f.read())
             assert isinstance(data['sprites'], dict)
 
-if __name__ == '__main__':
+if __name__ == '__main__': # pragma: no cover
     unittest.main()
