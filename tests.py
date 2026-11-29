@@ -123,8 +123,10 @@ class TestGlue(unittest.TestCase):
     def call(self, options: str, capture: Literal[True]) -> tuple[int, str]: ...
 
     def call(self, options: str, capture: bool=False) -> int | tuple[int, str]:
-        with redirect_stdout(StringIO()) as out:
-            code = main(options.split())
+        argv = options.split()
+        with (redirect_stdout(StringIO()) as out,
+              patch.object(sys, 'argv', argv)):
+            code = main()
         output = out.getvalue()
         out.close()
         if capture:

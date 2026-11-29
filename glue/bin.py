@@ -14,9 +14,7 @@ from glue import __version__, exceptions, managers
 from glue.formats import formats
 
 
-def main(argv: list[str] | None=None) -> int:
-
-    argv = (argv or sys.argv)[1:]
+def main() -> int:
 
     parser = argparse.ArgumentParser(usage=("%(prog)s [source | --source | -s] [output | --output | -o]"))
 
@@ -129,7 +127,7 @@ def main(argv: list[str] | None=None) -> int:
     add_deprecated_argument("--imagemagickpath", dest="imagemagickpath")
 
     # Parse input
-    options, args = parser.parse_known_args(argv)
+    options, args = parser.parse_known_args()
 
 
     # Get the list of enabled formats
