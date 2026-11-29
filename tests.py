@@ -1771,7 +1771,7 @@ class TestGlue(unittest.TestCase):
     def test_no_css_validation(self) -> None:
         """Test that CSS validations does not run if --no-css is present."""
         self.create_image("simple/red.png", RED)
-        self.create_image("simple/red|.png", RED)
+        self.create_image("simple/red~.png", RED)
         code = self.call("glue simple output --no-css")
         assert code == 0
 
